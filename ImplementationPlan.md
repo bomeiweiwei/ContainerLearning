@@ -4,13 +4,13 @@
 
 | 項目 | 內容 |
 |---|---|
-| 文件版本 | v1.8 |
+| 文件版本 | v1.9 |
 | 最後更新 | 2026-12-29（Asia/Taipei） |
 | 專案名稱 | Local_K8s_Study |
 | 本機方案位置 | `C:\labs\ContainerLearning` |
-| 目前正式階段 | Phase 5：Kubernetes Advanced Practice（已完成；Phase 6 待開始） |
-| 下一個待執行步驟 | **P6-01：確認 Helm 與介紹 Helm Chart**（READY，尚未開始） |
-| 目前狀態 | READY — Phase 5 的 Scaling、Self-healing、Rolling Update 與 Rollback 已依使用者回報及截圖完成驗收，P5-01 結案；保留現有資源，等待使用者要求開始 Phase 6 |
+| 目前正式階段 | Phase 6：Helm（已完成；Phase 7 尚未開始） |
+| 下一個待執行步驟 | **P7-01：AKS 架構與 Local Kubernetes 差異**（NOT STARTED，等待使用者明確要求） |
+| 目前狀態 | Phase 6 DONE — P6-01 至 P6-06 已由使用者確認，依其驗收結果完成 P6-07 結案；保留現有資源，暫不開始 Phase 7 |
 
 ---
 
@@ -159,7 +159,7 @@ C:\labs\ContainerLearning\
 | Nginx Deployment | CONFIRMED | 已建立 deployment/nginx，1/1 Ready |
 | Nginx Pod | CONFIRMED | 1/1 Running |
 | Nginx Port Forwarding | CONFIRMED | localhost:8080，瀏覽器顯示 Welcome to nginx!；為歷史驗證 |
-| Helm | NOT CHECKED | Phase 6 再確認 |
+| Helm | CONFIRMED | 使用者確認 Windows 已安裝 Helm v4.3.3；Phase 6 install、upgrade、rollback 已驗收 |
 | Azure AKS | NOT STARTED | Phase 7 再開始 |
 
 ### 4.1 已完成的前置成果
@@ -197,17 +197,17 @@ C:\labs\ContainerLearning\
 | 3 | Docker Compose | DONE（P3-01 至 P3-05 已由使用者驗收；容器與 Images 保留） |
 | 4 | Local Kubernetes | DONE（P4-01 沿用前置驗證；P4-02 至 P4-09 已由使用者驗收，資源保留） |
 | 5 | Kubernetes Advanced Practice | DONE（P5-A01 至 P5-C05 已驗收，P5-01 結案；資源保留） |
-| 6 | Helm | NOT STARTED |
+| 6 | Helm | DONE（P6-01 至 P6-06 已驗收，P6-07 結案；資源保留） |
 | 7 | Azure AKS | NOT STARTED |
 
 ### 5.2 當前接續點（每次進度變更必須修改）
 
-- **最後已完成：** P5-01 — 依使用者驗收結果確認 Scaling、Self-healing、Rolling Update 與 Rollback 完成，Phase 5 正式結案。Rollback 後三個 Products Pods 使用 products-api:1.0.0、狀態 Running；兩個 GET endpoints 均為 HTTP 200，且 X-App-Version 不存在。
-- **下一個待執行：** P6-01 — 確認 Helm 與介紹 Helm Chart（READY，尚未開始）。等待使用者明確要求後才確認 Helm；若未安裝，先說明並等待同意，不預先安裝或建立 Chart。
-- **目前問題：** 無已知阻礙。保留現有 Kubernetes 資源、Docker/Compose 容器與 Images。Products 叢集副本數為 3、Image 為 1.0.0；本機 ProductsController 仍保留 1.1.0 Header 修改。既有 products-deployment.yaml 仍為 replicas: 1、Image 1.0.0，與叢集副本數不同，不直接重新 apply。port-forward 曾於 Rollback 後重啟並驗收成功，不假設程序持續執行。Helm 尚未確認。
-- **待決策事項：** Phase 6 的 Helm 安裝狀態及既有手動部署與 Helm Release 的接替方式，於對應步驟處理；前置實驗專案與根目錄 Dockerfile 的最終去留仍待使用者決定。Git 提交、合併與分支管理由使用者負責，目前分支與合併狀態未重新確認。
-- **使用者確認：** 本次對話開始時，使用者明確確認 P5-A01、P5-A02、P5-B01、P5-B02 均已完成驗收；依回報記錄，不重做實驗或補造輸出。P5-C01 已驗收；P5-C02 確認新版 Image 已匯入；P5-C03 截圖顯示逐步替換及 Deployment 3/3 Ready；P5-C04 回報 Rollout 成功、兩個 GET endpoints 為 200 且 Header 為 1.1.0；P5-C05 截圖確認 Rollback 成功及舊版回應。實驗均由使用者執行，詳見第 5.6 節與第 7 節。
-- **禁止提前執行：** 等待使用者明確要求才開始 P6-01；不執行 Helm 確認、安裝或 Chart 實作。不停止或移除現有資源，不自行執行 Git 提交、合併、推送或切換分支，不新增 Azure 資源。
+- **最後已完成：** P6-07 — 依使用者對 P6-01 至 P6-06 的確認完成 Phase 6 結案。products-helm 的 install、upgrade、rollback 均已驗收；Rollback 後 Deployment products-helm-products-api Rollout 成功、READY 1/1。
+- **下一個待執行：** P7-01 — AKS 架構與 Local Kubernetes 差異（NOT STARTED）。本次暫不開始 Phase 7，等待使用者明確要求；Azure 資源建立、費用與權限同意仍須依 P7-02、P7-03 處理。
+- **目前問題：** 無已知阻礙。Helm Deployment 在 Rollback 後為 1 Replica，但本機 helm/products-api/values.yaml 仍為 replicaCount: 2；後續直接使用該檔 upgrade 會再次調整為 2。既有手動 Products Deployment 最後已驗收為 3 Replicas、Image 1.0.0，Phase 6 未修改或重驗；k8s/products-deployment.yaml 仍為 replicas: 1。本機 ProductsController 保留 1.1.0 Header 修改。保留現有資源，不假設 port-forward 程序持續執行。
+- **待決策事項：** Phase 6 已確認採手動部署與 Helm Release 共存，不接管既有資源。Phase 7 的資源、區域、權限及費用尚未規劃或核准；前置實驗專案與根目錄 Dockerfile 的最終去留仍待使用者決定。Git 提交、合併與分支管理由使用者負責，目前分支與合併狀態未重新確認。
+- **使用者確認：** P6-01 已驗收，Windows 安裝 Helm v4.3.3；P6-02 檔案與 P6-03 共存規劃已確認；P6-04 Helm 顯示 deployed、Rollout 成功、API 回傳 200 與正常 JSON；P6-05 upgrade 顯示 deployed、Rollout 成功、READY 2/2；P6-06 rollback 與 Rollout 成功、READY 1/1。依回報記錄，不補造完整輸出、Release revision 編號或 Rollback 後未回報的 API 結果。歷史 Phase 5 證據保留於第 5.6 節，Phase 6 詳見第 5.7 節與第 7 節。
+- **禁止提前執行：** 不開始 Phase 7 教學或操作，等待使用者明確要求；未完成費用與資源建立同意前，不建立 Azure 資源或調整權限。不停止、移除或接管現有資源，不自行執行 Helm、Docker、kubectl 或 Git 提交、合併、推送、切換分支。
 
 ### 5.3 Phase 2 已驗收的正式容器設定
 
@@ -261,7 +261,37 @@ P4-09 依既有結果確認 Phase 4 完成，不重測。依使用者要求保�
 - Orders、Customers 沿用 Phase 4 設定，本輪未修改或重新驗收其部署。既有 Docker/Compose 容器、Images 與前置實驗資源保留，不停止或移除。
 - products-api:1.1.0 與既有 1.0.0 Images 保留；匯出 tar 與 Node 內複製檔案未要求清理。新 Image 曾由 /tmp 匯入失敗，改用 /var/tmp/products-api-1.1.0.tar 後使用者確認匯入成功；/tmp 問題根因未確認，不宣稱已修復根因。
 - 本機 src/Products.Api/Controllers/ProductsController.cs 仍含 1.1.0 Header 修改；Rollback 僅回復叢集 Pod template，不回復原始碼。Dockerfile、compose.yaml 與 Kubernetes YAML 本輪均未修改；products-deployment.yaml 仍記錄 replicas: 1、Image 1.0.0，與叢集 3 Replicas 不同，後續操作前需注意此差異。
-- P5-01 依既有驗收結果結案，未重做 Build、環境檢查或部署。P6-01 設為 READY；Phase 6 仍為 NOT STARTED，Helm 尚未確認，不建立 Chart、不操作 Azure、不執行 Git 操作。
+- P5-01 依既有驗收結果結案，未重做 Build、環境檢查或部署。Phase 5 結案當時 P6-01 設為 READY、Helm 尚未確認，未建立 Chart、不操作 Azure、不執行 Git 操作；後續 Phase 6 完成結果見第 5.7 節。
+
+### 5.7 Phase 6 已驗收的 Helm 實驗與結案狀態（v1.9）
+
+使用者確認 Windows 已成功安裝 Helm v4.3.3，P6-01 已驗收。沿用 docker-desktop Context 與 local-k8s-study Namespace；Codex 實作 Chart，使用者自行執行 Helm、kubectl 與 API 驗收。以下依使用者逐步回報記錄，未重新操作叢集或補造輸出。
+
+**Chart 與共存方式：**
+
+- Chart 路徑為 helm/products-api/，包含 Chart.yaml、values.yaml、templates/deployment.yaml、templates/service.yaml；apiVersion: v2、type: application、Chart Version 0.1.0、appVersion: "1.0.0"。
+- values 集中管理 replicaCount、image.repository、image.tag、image.pullPolicy、containerPort、service.type 與 service.port。初始 replicaCount: 1；Image 為 products-api:1.0.0、pullPolicy: Never、Container Port 8080；Service 為 ClusterIP、Port 80 導向 8080。
+- Release Name 為 products-helm，Deployment 與 Service 名稱均為 products-helm-products-api，與既有手動部署的 products-api 不同。Namespace 不硬編碼於 Chart，由安裝指令指定 local-k8s-study。
+- 新 Deployment selector、Pod labels 與 Service selector 均使用 app.kubernetes.io/name: products-api 及 app.kubernetes.io/instance: products-helm；Selector 要求兩者同時符合。新 Pods 不帶既有手動資源使用的 app: products-api，兩組資源各自選取所屬 Pods，不接管、移除或修改既有資源。
+- 保持簡單，僅有 Deployment 與 Service，未加入 Ingress、HPA、ServiceAccount、Hooks 或其他非必要功能。
+
+| 步驟 | 驗收結果與證據 |
+|---|---|
+| P6-02 | 使用者確認四個 Chart 檔案已完成；初始設定沿用既有 Products Deployment/Service 的 Image 與 Ports。 |
+| P6-03 | 使用者確認採手動部署與 Helm Release 共存，資源名稱與 Selectors 分離，保留既有 Kubernetes 資源。 |
+| P6-04 | 使用者自行安裝 products-helm 至 local-k8s-study，回報 Helm 顯示 deployed、Deployment Rollout 成功，經新 Service 的 port-forward 18084:80 驗收 /api/products 回傳 HTTP 200 與正常 JSON。 |
+| P6-05 | Codex 將 values.yaml 的 replicaCount 從 1 改為 2；使用者自行 helm upgrade，回報 deployed、Deployment Rollout 成功、READY 2/2。Image 與 API 程式碼未變更。 |
+| P6-06 | 已說明回復至上一個 Release revision 會將副本數從 2 回到 1，由 Kubernetes 終止多出的 Pod，且不回復本機 values.yaml；提供 helm rollback products-helm 0。使用者回報 rollback 成功、Deployment Rollout 成功、READY 1/1。未取得完整 Release history 或 revision 編號，不假設編號；Rollback 後未另行回報 HTTP 驗收結果。 |
+| P6-07 | 使用者要求 Phase 6 結案並保留資源；依 P6-01 至 P6-06 的既有確認完成結案，不重做部署、測試或清理，暫不開始 Phase 7。 |
+
+**結案時的狀態與保留範圍：**
+
+- Helm Release products-helm、其 Deployment/Service products-helm-products-api 與目前控制器管理的資源保留；最後回報為 Rollback 成功、READY 1/1，Image 設定沿用 products-api:1.0.0、imagePullPolicy: Never。升降副本數時由控制器建立或終止的 Pod 不代表仍全部存在。
+- 本機 helm/products-api/values.yaml 仍為 replicaCount: 2；Rollback 回復 Release 設定，不改寫本機檔案。後續用目前 Chart 執行 upgrade 會再次設定為 2 Replicas，不自動將檔案改回 1。
+- 既有手動 Products Deployment/Service products-api 保留，最後已驗收為 3 Replicas；Orders、Customers、Namespace、前置實驗、Docker/Compose 容器與 Images 均保留，Phase 6 未修改或重新驗收它們。
+- API、Dockerfile、compose.yaml 與 k8s 目錄未於 Phase 6 修改；保留 Phase 5 的本機原始碼與叢集差異。Chart Version 與 appVersion 維持 0.1.0、1.0.0，本次以副本數差異驗收 upgrade/rollback。
+- 安裝時 API 已回傳 200；不假設 port-forward 目前持續執行，也不將該歷史結果當作 Rollback 後重新驗收。無已知未解決問題，不要求額外重測。
+- Phase 6 已完成；Phase 7 全部步驟維持 NOT STARTED，待使用者明確要求後才開始 P7-01，未建立 Azure 資源或取得費用與資源建立同意。Git 狀態未重查，未自行執行 Git 操作。
 
 ---
 
@@ -377,13 +407,13 @@ P4-09 依既有結果確認 Phase 4 完成，不重測。依使用者要求保�
 
 | ID | 步驟 | 驗收方式 | 狀態 |
 |---|---|---|---|
-| P6-01 | 確認 Helm 與介紹 Helm Chart | 依實際環境確認 Helm；若未安裝，先說明、等待同意 | READY |
-| P6-02 | 建立簡單 Chart 與 values.yaml | 對應前面已完成的 API Deployment/Service；範圍保持簡單 | NOT STARTED |
-| P6-03 | 規劃既有手動部署與 Helm Release 的共存或接替 | 不造成資源名稱衝突；如需清理、移除或變更，先取得同意 | NOT STARTED |
-| P6-04 | 執行 helm install | Helm Release 安裝成功，API 可用 | NOT STARTED |
-| P6-05 | 修改 values 並執行 helm upgrade | Release 更新成功，可辨識設定或版本差異 | NOT STARTED |
-| P6-06 | 執行 helm rollback | 說明回復影響，Release 恢復上一個版本 | NOT STARTED |
-| P6-07 | Phase 6 結案 | install、upgrade、rollback 均完成 | NOT STARTED |
+| P6-01 | 確認 Helm 與介紹 Helm Chart | 依實際環境確認 Helm；若未安裝，先說明、等待同意 | DONE |
+| P6-02 | 建立簡單 Chart 與 values.yaml | 對應前面已完成的 API Deployment/Service；範圍保持簡單 | DONE |
+| P6-03 | 規劃既有手動部署與 Helm Release 的共存或接替 | 不造成資源名稱衝突；如需清理、移除或變更，先取得同意 | DONE |
+| P6-04 | 執行 helm install | Helm Release 安裝成功，API 可用 | DONE |
+| P6-05 | 修改 values 並執行 helm upgrade | Release 更新成功，可辨識設定或版本差異 | DONE |
+| P6-06 | 執行 helm rollback | 說明回復影響，Release 恢復上一個版本 | DONE |
+| P6-07 | Phase 6 結案 | install、upgrade、rollback 均完成 | DONE |
 
 **完成條件：** 理解 Chart、values.yaml、Release，並能操作 Helm install、upgrade、rollback。
 
@@ -459,6 +489,15 @@ P4-09 依既有結果確認 Phase 4 完成，不重測。依使用者要求保�
 | 2026-12-29 | P5-C05 | DONE | 說明 Rollback 影響後，由使用者回復至 1.0.0。截圖顯示 Rollout 成功、三個 Products Pods 使用 products-api:1.0.0 且 Running；兩個 GET endpoints 均 HTTP 200，X-App-Version 不存在。維持叢集 3 Replicas，本機程式碼保留 1.1.0 修改，不假設 revision 編號。 |
 | 2026-12-29 | P5-01 | DONE | 依 Scaling、Self-healing、Rolling Update 與 Rollback 的既有使用者驗收結果確認 Phase 5 結案；保留現有資源，不重做部署、Build 或環境檢查，不執行額外停止、刪除或清理。 |
 | 2026-12-29 | PLAN-07 | DONE | 依使用者要求先對齊 Phase 5 全部步驟、總覽與接續點，再更新為 v1.8；新增實驗證據、Rollback 後狀態與原始碼/YAML/叢集差異紀錄，保留原始需求與歷史紀錄。接續點為 P6-01（READY），Phase 6 尚未開始，未執行 Helm、Git 或 Azure 操作。 |
+
+| 2026-12-29 | P6-01 | DONE | 使用者確認 P6-01 已完成驗收，Windows 已成功安裝 Helm v4.3.3；不重做環境檢查或安裝。 |
+| 2026-12-29 | P6-02 | DONE | Codex 新增 helm/products-api/ 下四個 Chart 檔案，使用 v2 application Chart、Version 0.1.0、appVersion 1.0.0；初始 replicaCount: 1，沿用 products-api:1.0.0、Never、8080、ClusterIP Port 80；使用者確認檔案。 |
+| 2026-12-29 | P6-03 | DONE | 使用者確認共存規劃：Release products-helm 對應 Deployment/Service products-helm-products-api，以 app.kubernetes.io/name 與 app.kubernetes.io/instance 對應新 Pods，不使用既有 app: products-api；保留既有手動部署，不接管或移除資源。 |
+| 2026-12-29 | P6-04 | DONE | 使用者自行安裝 products-helm 至 local-k8s-study，回報 deployed、Deployment Rollout 成功，透過新 Service 的 18084:80 port-forward 驗收 /api/products 回傳 HTTP 200 與正常 JSON。 |
+| 2026-12-29 | P6-05 | DONE | Codex 僅將 values.yaml 的 replicaCount 改為 2；使用者執行 helm upgrade，回報 deployed、Rollout 成功、READY 2/2，Image 維持 1.0.0。 |
+| 2026-12-29 | P6-06 | DONE | 已說明副本數 2 → 1、控制器終止多出 Pod、保留手動部署及本機 values 不變的影響，提供回復上一個 revision 的指令；使用者回報 helm rollback 成功、Rollout 成功、READY 1/1。未取得 revision 編號或 Rollback 後 API 驗收，不補造。 |
+| 2026-12-29 | P6-07 | DONE | 依使用者逐步驗收回報完成 Phase 6 結案，保留 Helm Release 與既有資源；記錄叢集 1 Replica、本機 values.yaml 仍為 2 的差異，不重做操作或清理，暫不開始 Phase 7。 |
+| 2026-12-29 | PLAN-08 | DONE | 依使用者要求更新完整計畫為 v1.9，對齊 Phase 6 步驟、總覽、環境與接續點，新增第 5.7 節及驗收紀錄；保留原始規格與歷史證據。下一步 P7-01 尚未開始，等待明確要求；未執行 Helm、Docker、kubectl、Git 或 Azure 操作。 |
 
 ### 問題紀錄
 
