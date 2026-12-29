@@ -4,13 +4,13 @@
 
 | 項目 | 內容 |
 |---|---|
-| 文件版本 | v1.6 |
+| 文件版本 | v1.7 |
 | 最後更新 | 2026-12-29（Asia/Taipei） |
 | 專案名稱 | Local_K8s_Study |
 | 本機方案位置 | `C:\labs\ContainerLearning` |
-| 目前正式階段 | Phase 3：Docker Compose（已完成；Phase 4 待開始） |
-| 下一個待執行步驟 | **P4-02：規劃本機 Image 使用方式**（P4-01 已有前置驗證，不重做） |
-| 目前狀態 | READY — Phase 3 的 P3-01 至 P3-05 已依使用者回報完成驗收；保留現有容器與 Images，等待使用者要求開始 Phase 4 |
+| 目前正式階段 | Phase 4：Local Kubernetes（已完成；Phase 5 待開始） |
+| 下一個待執行步驟 | **P5-A01：Scaling — 將 Products Deployment 從 1 Replica 擴充至 3**（尚未開始） |
+| 目前狀態 | READY — P4-02 至 P4-09 已依使用者回報完成驗收，Phase 4 結案；保留現有 Kubernetes 資源、容器與 Images，等待使用者要求開始 Phase 5 |
 
 ---
 
@@ -171,7 +171,7 @@ C:\labs\ContainerLearning\
 - [x] 使用 Docker Container 於本機 8080 啟動與測試 API，使用者已確認成功。
 - [x] 完成 Docker Desktop Kubernetes 與 Nginx Deployment 的基本環境驗證。
 
-前置實驗已達成環境驗證目的，但本身 **不代表正式的 Phase 2、Phase 4 已完成**。三套正式 API 已另於 Phase 1 建立並驗收、Phase 2 完成正式容器化驗收；Phase 4 的正式 Kubernetes 部署仍待依路線執行。
+前置實驗已達成環境驗證目的，但本身 **不代表正式的 Phase 2、Phase 4 已完成**。三套正式 API 已另於 Phase 1 建立並驗收、Phase 2 完成正式容器化驗收；Phase 4 的正式 Kubernetes 部署已另依路線完成驗收，詳見第 5.5 節。
 
 尚未確認現有實驗 Container 是否已停止，或 Nginx Port Forwarding 是否仍在執行。若後續發生 Port 衝突，才依實際情況確認，不提前清理或重做。
 
@@ -195,19 +195,19 @@ C:\labs\ContainerLearning\
 | 1 | ASP.NET Core Web API | DONE |
 | 2 | Docker Container | DONE（P2-01 至 P2-10 已由使用者驗收；資源保留） |
 | 3 | Docker Compose | DONE（P3-01 至 P3-05 已由使用者驗收；容器與 Images 保留） |
-| 4 | Local Kubernetes | READY（待開始 P4-02；P4-01 環境及 Nginx 前置驗證已完成） |
+| 4 | Local Kubernetes | DONE（P4-01 沿用前置驗證；P4-02 至 P4-09 已由使用者驗收，資源保留） |
 | 5 | Kubernetes Advanced Practice | NOT STARTED |
 | 6 | Helm | NOT STARTED |
 | 7 | Azure AKS | NOT STARTED |
 
 ### 5.2 當前接續點（每次進度變更必須修改）
 
-- **最後已完成：** P3-05 — 使用者確認 Compose 設定解析成功、三套服務啟動為 Up、三個 HTTP endpoints 回傳 200 且 JSON 正常，以及整組停止及重新啟動成功；P3-01 至 P3-05 全部 DONE，Phase 3 正式結案。
-- **下一個待執行：** P4-02 — 規劃本機 Image 使用方式。P4-01 已有歷史驗證，沿用 docker-desktop Context 與 local-k8s-study Namespace，不重新檢查已驗收環境；本次僅設定接續點，尚未開始 Phase 4 的正式部署。
-- **目前問題：** 無已知阻礙。依使用者最後回報，三套 Compose 服務停止後已重新啟動，均為 Up，使用本機 5001、5002、5003。現有容器與 Images 均保留；後續如需使用相同 Port，先說明衝突與處理方式，不提前停止或移除。Solution 實際副檔名未記錄，不影響直接沿用 Solution。
-- **待決策事項：** 本機 Kubernetes 使用正式 Images 的方式（P4-02）；前置實驗專案與根目錄 Dockerfile 的最終去留。Git 狀態顯示目前分支為 feature/docker-compose；Phase 3 提交、合併及後續分支建立仍由使用者管理，既有合併歷史未另行驗收。
-- **使用者確認：** P3-01 回報 docker compose config 成功；P3-02 回報三套服務均為 Up；P3-03 回報三個端點均為 200、JSON 正常；P3-04 回報停止及重新啟動成功，三套服務恢復 Up；使用者要求 P3-05 結案並保留現有容器與 Images。以使用者回報作為驗收證據，未取得完整指令輸出，不要求重測；重新啟動後未另行重測 HTTP，不宣稱有此證據。
-- **禁止提前執行：** 等待使用者明確要求才開始 P4-02。不停止或移除正式及前置實驗資源，不自行執行 Git 提交、合併、推送或切換分支，不新增 Azure 資源。
+- **最後已完成：** P4-09 — 依既有驗收結果確認三套 API 的 Pods 均為 1/1 Running，透過各自 ClusterIP Service 配合 port-forward 取得 HTTP 200 與正常 JSON；P4-02 至 P4-09 全部 DONE，Phase 4 正式結案。
+- **下一個待執行：** P5-A01 — Scaling，將 Products Deployment 從 1 Replica 擴充至 3。先解釋期望副本數與 Deployment 控制器的用途，等待使用者明確要求後才開始；本次僅設定接續點，尚未修改 replicas 或執行 scale。
+- **目前問題：** 無已知阻礙。保留現有 Kubernetes 資源、Docker/Compose 容器與 Images；Compose 原使用本機 5001、5002、5003，Kubernetes 驗收使用 18081、18082、18083，避免衝突。port-forward 程序是否仍執行未另行確認，不假設持續可連線。Solution 實際副檔名未記錄，不影響直接沿用 Solution。
+- **待決策事項：** 前置實驗專案與根目錄 Dockerfile 的最終去留。Phase 3 當時 Git 狀態顯示 feature/docker-compose；其後提交、合併與分支建立仍由使用者管理，目前分支及合併狀態未重新確認。本機 Image 使用方式已於 P4-02 確認，詳見第 5.5 節。
+- **使用者確認：** P4-02 確認三套正式 Images 已匯入 desktop-control-plane 的 containerd Image Store；P4-03、P4-05、P4-07 分別回報 Products、Orders、Customers Pod 為 1/1 Running；P4-04、P4-06、P4-08 分別回報 API HTTP StatusCode 為 200、JSON 正常。P4-09 依上述證據結案，保留現有資源，不要求重測；驗收由使用者執行，未取得完整指令輸出，不宣稱 Codex 執行了部署或環境驗證。
+- **禁止提前執行：** 等待使用者明確要求才開始 Phase 5 的 P5-A01。不停止或移除正式及前置實驗資源，不自行執行 Git 提交、合併、推送或切換分支，不新增 Azure 資源。
 
 ### 5.3 Phase 2 已驗收的正式容器設定
 
@@ -225,7 +225,23 @@ C:\labs\ContainerLearning\
 
 P3-02 已先說明既有 Phase 2 容器的 Port 衝突，提供由使用者停止原容器、保留容器與 Images，再以 `docker compose up -d --no-build --pull never` 使用既有本機 Images 啟動的操作；使用者回報三套 Compose 服務均為 Up，原容器個別停止狀態未另行取得輸出。P3-04 使用 `docker compose stop` 與 `docker compose start`，使用者確認停止及重新啟動成功，三套服務恢復 Up。結案時依使用者要求保留所有現有容器與 Images，未提供或執行 down、rm、rmi 或 prune。
 
-Phase 3 期間未修改已驗收的 API、Dockerfile、前置實驗或既有 .dockerignore，未要求重新建置 Images。正式 Kubernetes 部署與 Image 可用性仍待 Phase 4 驗收。
+Phase 3 期間未修改已驗收的 API、Dockerfile、前置實驗或既有 .dockerignore，未要求重新建置 Images。Phase 3 結案當時，正式 Kubernetes 部署與 Image 可用性仍待 Phase 4 驗收；後續完成結果見第 5.5 節。
+
+### 5.5 Phase 4 已驗收的 Kubernetes 設定與資源狀態
+
+沿用 Docker Desktop Kubernetes 的 `docker-desktop` Context、`desktop-control-plane` Node 與 `local-k8s-study` Namespace。P4-02 使用者確認三套正式 Images 已匯入該 Node 的 containerd Image Store；三套 Deployment 均使用 `imagePullPolicy: Never`，直接使用 Node 本機 Image。
+
+| API | Deployment YAML | Service YAML | Image | Pod labels / Service selector | 驗收 URL |
+|---|---|---|---|---|---|
+| Products | k8s/products-deployment.yaml | k8s/products-service.yaml | products-api:1.0.0 | app: products-api | http://localhost:18081/api/products |
+| Orders | k8s/orders-deployment.yaml | k8s/orders-service.yaml | orders-api:1.0.0 | app: orders-api | http://localhost:18082/api/orders |
+| Customers | k8s/customers-deployment.yaml | k8s/customers-service.yaml | customers-api:1.0.0 | app: customers-api | http://localhost:18083/api/customers |
+
+各 Deployment 與 Container 名稱依序為 `products-api`、`orders-api`、`customers-api`，均為 `replicas: 1`、Container Port `8080`，Deployment selector 與 Pod labels 一致。各 Service 使用相同名稱、型別為 `ClusterIP`，以 selector 對應各自 Pod，Service Port `80` 導向 Pod Port `8080`。
+
+Codex 僅逐步新增上述六份 YAML；部署、port-forward 與 HTTP 驗收均由使用者自行執行。使用者分別確認三套 Pods 為 `1/1 Running`，並透過 Service 配合 port-forward 的本機 `18081:80`、`18082:80`、`18083:80` 取得 HTTP `200` 與正常 JSON，避開既有 Compose 的 `5001`、`5002`、`5003`。
+
+P4-09 依既有結果確認 Phase 4 完成，不重測。依使用者要求保留現有 Deployments、Services、Pods、Namespace、容器、Images 與前置實驗資源，未執行停止、刪除或清理；port-forward 程序是否持續執行未另行確認。本階段未修改既有 API、Dockerfile 或 compose.yaml，未執行 Git 操作或建立 Azure 資源。Phase 5 尚未開始。
 
 ---
 
@@ -303,14 +319,14 @@ Phase 3 期間未修改已驗收的 API、Dockerfile、前置實驗或既有 .do
 | ID | 步驟 | 驗收方式 | 狀態 |
 |---|---|---|---|
 | P4-01 | 確認使用已建立的 Local Cluster 與 Namespace | docker-desktop、Ready Node、local-k8s-study 已由歷史輸出證明，不重做 | DONE（前置驗證） |
-| P4-02 | 規劃本機 Image 使用方式 | 確認正式 Images 可供 Cluster 使用；必要時先處理實際 Image 存取問題 | READY |
-| P4-03 | 建立 Products Deployment YAML | Products Pod 達到 Ready | NOT STARTED |
-| P4-04 | 建立 Products Service YAML | Products API 可透過 Service 存取 | NOT STARTED |
-| P4-05 | 建立 Orders Deployment YAML | Orders Pod 達到 Ready | NOT STARTED |
-| P4-06 | 建立 Orders Service YAML | Orders API 可透過 Service 存取 | NOT STARTED |
-| P4-07 | 建立 Customers Deployment YAML | Customers Pod 達到 Ready | NOT STARTED |
-| P4-08 | 建立 Customers Service YAML | Customers API 可透過 Service 存取 | NOT STARTED |
-| P4-09 | 驗證三套 API 並結案 | 依三套 API 的實際 Service 存取方式驗收 | NOT STARTED |
+| P4-02 | 規劃本機 Image 使用方式 | 確認正式 Images 可供 Cluster 使用；必要時先處理實際 Image 存取問題 | DONE |
+| P4-03 | 建立 Products Deployment YAML | Products Pod 達到 Ready | DONE |
+| P4-04 | 建立 Products Service YAML | Products API 可透過 Service 存取 | DONE |
+| P4-05 | 建立 Orders Deployment YAML | Orders Pod 達到 Ready | DONE |
+| P4-06 | 建立 Orders Service YAML | Orders API 可透過 Service 存取 | DONE |
+| P4-07 | 建立 Customers Deployment YAML | Customers Pod 達到 Ready | DONE |
+| P4-08 | 建立 Customers Service YAML | Customers API 可透過 Service 存取 | DONE |
+| P4-09 | 驗證三套 API 並結案 | 依三套 API 的實際 Service 存取方式驗收 | DONE |
 
 預設先從簡單的 Service（例如 ClusterIP 配合 port-forward）開始，具體型別、測試 Port 和進階對外方式於本階段說明後決定。不擅自加入 Ingress、Persistent Volume 或其他非原始需求的資源。
 
@@ -322,7 +338,7 @@ Phase 3 期間未修改已驗收的 API、Dockerfile、前置實驗或既有 .do
 
 | ID | 實驗 | 步驟與驗收 | 狀態 |
 |---|---|---|---|
-| P5-A01 | Scaling | 將 Products Deployment 從 1 Replica 擴充至 3 | NOT STARTED |
+| P5-A01 | Scaling | 將 Products Deployment 從 1 Replica 擴充至 3 | READY |
 | P5-A02 | Scaling | 觀察三個 Pods、Ready/Desired Replicas，以及維持指定副本數的行為 | NOT STARTED |
 | P5-B01 | Self-healing | 說明手動刪除一個 Products Pod 的影響，取得使用者同意 | NOT STARTED |
 | P5-B02 | Self-healing | 刪除指定 Pod，觀察 Kubernetes 建立替代 Pod 並恢復期望副本數 | NOT STARTED |
@@ -405,6 +421,15 @@ Phase 3 期間未修改已驗收的 API、Dockerfile、前置實驗或既有 .do
 | 2026-12-29 | P3-04 | DONE | 提供 docker compose stop、ps -a、start、ps；使用者回報停止及重新啟動皆成功，三套服務均恢復 Up。操作保留容器與 Images；未另行取得重新啟動後的 HTTP 驗收結果。 |
 | 2026-12-29 | P3-05 | DONE | 使用者要求 Phase 3 結案並保留現有容器與 Images；依 P3-01 至 P3-04 的驗收回報確認三套服務由 Compose 管理，完成 Phase 3。無需重測或清理資源。 |
 | 2026-12-29 | PLAN-05 | DONE | 依使用者要求更新完整計畫為 v1.6，保留原始需求與歷史紀錄，記錄 Phase 3 全部 DONE、資源保留及 feature/docker-compose 分支；接續點設為 P4-02（READY），P4-01 沿用前置驗證，不提前開始 Phase 4，不執行 Git 提交、合併或推送。 |
+| 2026-12-29 | P4-02 | DONE | 使用者確認 products-api:1.0.0、orders-api:1.0.0、customers-api:1.0.0 均已匯入 desktop-control-plane 的 containerd Image Store；後續 Deployment 使用 imagePullPolicy: Never，不重做已驗收環境檢查。 |
+| 2026-12-29 | P4-03 | DONE | Codex 新增 k8s/products-deployment.yaml；使用者自行部署並回報 Products Pod READY 1/1、STATUS Running。 |
+| 2026-12-29 | P4-04 | DONE | Codex 新增 k8s/products-service.yaml，採 ClusterIP、Port 80 → 8080；使用者自行部署，以 port-forward 18081:80 驗證 /api/products，回報 HTTP 200、Products JSON 正常。 |
+| 2026-12-29 | P4-05 | DONE | Codex 新增 k8s/orders-deployment.yaml；使用者自行部署並回報 Orders Pod READY 1/1、STATUS Running。 |
+| 2026-12-29 | P4-06 | DONE | Codex 新增 k8s/orders-service.yaml，採 ClusterIP、Port 80 → 8080；使用者自行部署，以 port-forward 18082:80 驗證 /api/orders，回報 HTTP 200、Orders JSON 正常。 |
+| 2026-12-29 | P4-07 | DONE | Codex 新增 k8s/customers-deployment.yaml；使用者自行部署並回報 Customers Pod READY 1/1、STATUS Running。 |
+| 2026-12-29 | P4-08 | DONE | Codex 新增 k8s/customers-service.yaml，採 ClusterIP、Port 80 → 8080；使用者自行部署，以 port-forward 18083:80 驗證 /api/customers，回報 HTTP 200、Customers JSON 正常。 |
+| 2026-12-29 | P4-09 | DONE | 依使用者既有驗收回報確認三套 Deployment 的 Pods Ready、三套 API 可透過各自 Service 配合 port-forward 存取，完成 Phase 4。保留現有 Kubernetes 資源、容器、Images 與前置實驗資源，不要求重測或清理。 |
+| 2026-12-29 | PLAN-06 | DONE | 依使用者要求更新完整計畫為 v1.7，記錄 P4-02 至 P4-09 全部 DONE、Phase 4 結案及資源保留；接續點設為 P5-A01（READY），暫不開始 Phase 5。保留原始需求與歷史紀錄，未執行部署、Scaling、Git 或 Azure 操作。 |
 
 ### 問題紀錄
 

@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customers-api
+  namespace: local-k8s-study
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: customers-api
+  template:
+    metadata:
+      labels:
+        app: customers-api
+    spec:
+      containers:
+        - name: customers-api
+          image: customers-api:1.0.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
