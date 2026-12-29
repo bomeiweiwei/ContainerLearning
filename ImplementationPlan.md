@@ -4,13 +4,13 @@
 
 | 項目 | 內容 |
 |---|---|
-| 文件版本 | v1.4 |
+| 文件版本 | v1.5 |
 | 最後更新 | 2026-12-29（Asia/Taipei） |
 | 專案名稱 | Local_K8s_Study |
 | 本機方案位置 | `C:\labs\ContainerLearning` |
-| 目前正式階段 | Phase 2：Docker Container（待開始） |
-| 下一個待執行步驟 | **P2-01：建立 Products.Api Dockerfile** |
-| 目前狀態 | READY — Phase 1 已完成；Git 初始化與 Codex 協作文件已規劃，等待使用者確認後開始 P2-01 |
+| 目前正式階段 | Phase 3：Docker Compose（待開始；Phase 2 已完成） |
+| 下一個待執行步驟 | **P3-01：建立 compose.yaml** |
+| 目前狀態 | READY — Phase 2 的 P2-01 至 P2-10 已由使用者驗收完成；資源保留，等待使用者要求開始 P3-01 |
 
 ---
 
@@ -61,7 +61,7 @@ Phase 1 已完成驗收，是初始 Git Baseline。Phase 2 前由使用者在 `C
 
 Repository 根目錄保存 `AGENTS.md`（Codex 協作指引）與 `ImplementationPlan.md`（正式需求和進度唯一依據）。每次取得新版 ImplementationPlan.md 後，同步覆蓋 Repository 與 ChatGPT 專案中的舊版本；AGENTS.md 不另維護進度狀態。不得提交機密資料、憑證或 .NET / IDE 產出檔案。
 
-本次只準備文件與 Git 操作流程；Git 是否已初始化、初始 commit 是否成功及 feature/docker 是否已建立，均等待使用者人工確認。
+v1.4 僅準備文件與 Git 操作流程，當時 Git 初始化、初始 commit 及 feature/docker 建立均待確認。Phase 2 實作期間，使用者確認目前分支為 feature/docker，Git 狀態亦顯示相同分支；初始 commit 的個別結果未另行驗收。Phase 2 的提交、合併及後續分支建立仍由使用者管理，Codex 未執行這些操作。
 
 ## 2. 技術規格與範圍
 
@@ -171,7 +171,7 @@ C:\labs\ContainerLearning\
 - [x] 使用 Docker Container 於本機 8080 啟動與測試 API，使用者已確認成功。
 - [x] 完成 Docker Desktop Kubernetes 與 Nginx Deployment 的基本環境驗證。
 
-前置實驗已達成環境驗證目的，但 **不代表正式的 Phase 2、Phase 4 已完成**；三套正式 API 已在 Phase 1 建立並驗收，仍須依正式路線完成容器化及 Kubernetes 部署。
+前置實驗已達成環境驗證目的，但本身 **不代表正式的 Phase 2、Phase 4 已完成**。三套正式 API 已另於 Phase 1 建立並驗收、Phase 2 完成正式容器化驗收；Phase 4 的正式 Kubernetes 部署仍待依路線執行。
 
 尚未確認現有實驗 Container 是否已停止，或 Nginx Port Forwarding 是否仍在執行。若後續發生 Port 衝突，才依實際情況確認，不提前清理或重做。
 
@@ -193,8 +193,8 @@ C:\labs\ContainerLearning\
 | Phase | 名稱 | 狀態 |
 |---|---|---|
 | 1 | ASP.NET Core Web API | DONE |
-| 2 | Docker Container | READY（前置容器化驗證已完成，正式 P2-01 待開始） |
-| 3 | Docker Compose | NOT STARTED |
+| 2 | Docker Container | DONE（P2-01 至 P2-10 已由使用者驗收；資源保留） |
+| 3 | Docker Compose | READY（P3-01 待開始） |
 | 4 | Local Kubernetes | NOT STARTED（環境及 Nginx 前置驗證已完成） |
 | 5 | Kubernetes Advanced Practice | NOT STARTED |
 | 6 | Helm | NOT STARTED |
@@ -202,12 +202,22 @@ C:\labs\ContainerLearning\
 
 ### 5.2 當前接續點（每次進度變更必須修改）
 
-- **最後已完成：** Phase 1 第 2 輪 — 三套 API 已獨立建置、同時啟動並完成 HTTP 驗收（使用者回報「成功」）；P1-01 至 P1-11 全部 DONE，Phase 1 正式結案。
-- **下一個待執行：** P2-01 — 建立 Products.Api 專屬 Dockerfile，說明 Dockerfile 與多階段建置的基本概念；此步驟僅建立 Dockerfile，不提前建置 Image 或執行 Container。
-- **目前問題：** 無已知建置或執行阻礙。Solution 實際副檔名未記錄，不影響直接沿用 Solution。Phase 2 前的 Git 初始化、初始 commit 及 feature/docker 建立等待使用者回報；此為協作準備，不列為正式 Phase 驗收。
-- **待決策事項：** 前置實驗專案與根目錄 Dockerfile 的最終去留，留待需要時由使用者決定。
-- **使用者確認：** 使用者要求 Phase 1 剩餘實作以 1–2 輪快速完成；第 1 輪及第 2 輪皆回報「成功」。依精簡確認規則，以使用者回報作為三套 API 建置及 HTTP 驗收通過的證據，不要求重測或補貼完整輸出。
-- **禁止提前執行：** 等待使用者確認 Git 協作準備並提出繼續要求才開始 P2-01；一次只執行目前步驟，不提前建置 Image 或進入後續 Phase；不得刪除前置實驗資源、新增 Azure 資源。
+- **最後已完成：** P2-10 — 使用者確認三套正式 Image 的 Tag 均為 1.0.0、Container 均為 Up、Port Mapping 正確；P2-01 至 P2-10 全部 DONE，Phase 2 正式結案。
+- **下一個待執行：** P3-01 — 建立 compose.yaml，沿用已驗收的 Image 名稱、Tag、Dockerfile、Build Context 與 Port Mapping；目前僅設定接續點，尚未建立檔案或啟動 Compose。
+- **目前問題：** 無已知建置或執行阻礙。三個正式 Container 暫時保留並占用本機 5001、5002、5003；後續啟動 Compose 前需說明 Port 衝突並取得使用者同意，再由使用者處理既有 Container，不提前停止或移除。Solution 實際副檔名未記錄，不影響直接沿用 Solution。
+- **待決策事項：** Phase 3 啟動前既有正式 Container 的處理方式；前置實驗專案與根目錄 Dockerfile 的最終去留。Phase 2 提交、合併及 feature/docker-compose 建立由使用者管理，目前分支仍為 feature/docker。
+- **使用者確認：** 使用者逐步確認 P2-01 至 P2-09 成功，並確認 P2-10 的 Image、Container 及 Port Mapping 狀態正確，指定先保留資源。依精簡確認規則，以使用者回報作為驗收證據；未取得完整建置或 HTTP 輸出，不要求重測。
+- **禁止提前執行：** 使用者指定暫不開始 P3-01 實作；等待後續明確要求才繼續。不停止或移除正式及前置實驗資源，不自行執行 Git 提交、合併、推送或切換分支，不新增 Azure 資源。
+
+### 5.3 Phase 2 已驗收的正式容器設定
+
+| API | Dockerfile | Image | Container 名稱 | 本機 Port → 容器 Port | HTTP 驗收 |
+|---|---|---|---|---|---|
+| Products.Api | src/Products.Api/Dockerfile | products-api:1.0.0 | products-api | 5001 → 8080 | GET /api/products 成功 |
+| Orders.Api | src/Orders.Api/Dockerfile | orders-api:1.0.0 | orders-api | 5002 → 8080 | GET /api/orders 成功 |
+| Customers.Api | src/Customers.Api/Dockerfile | customers-api:1.0.0 | customers-api | 5003 → 8080 | GET /api/customers 成功 |
+
+三套 Dockerfile 均以 Repository 根目錄為 Build Context，採官方 .NET 10 SDK / ASP.NET 10 Runtime 多階段建置、Release publish、HTTP 8080 及非 root 的 app 使用者。既有根目錄 Dockerfile、.dockerignore、前置實驗與 API 功能均保留。建置、啟動及 HTTP 驗收由使用者執行；P2-10 回報時三個正式 Container 均為 Up，使用者決定保留所有資源，未進行停止或移除。
 
 ---
 
@@ -243,16 +253,16 @@ C:\labs\ContainerLearning\
 
 | ID | 步驟 | 驗收方式 | 狀態 |
 |---|---|---|---|
-| P2-01 | 建立 Products.Api Dockerfile | Dockerfile 對應 Products 專案 | READY |
-| P2-02 | 建置 Products Image | Image 建置成功 | NOT STARTED |
-| P2-03 | 執行及測試 Products Container | localhost:5001/api/products 可回應 | NOT STARTED |
-| P2-04 | 建立 Orders.Api Dockerfile | Dockerfile 對應 Orders 專案 | NOT STARTED |
-| P2-05 | 建置 Orders Image | Image 建置成功 | NOT STARTED |
-| P2-06 | 執行及測試 Orders Container | localhost:5002/api/orders 可回應 | NOT STARTED |
-| P2-07 | 建立 Customers.Api Dockerfile | Dockerfile 對應 Customers 專案 | NOT STARTED |
-| P2-08 | 建置 Customers Image | Image 建置成功 | NOT STARTED |
-| P2-09 | 執行及測試 Customers Container | localhost:5003/api/customers 可回應 | NOT STARTED |
-| P2-10 | 管理容器生命週期並結案 | 確認正式 Image 與 Container 狀態；依同意處理停止或移除 | NOT STARTED |
+| P2-01 | 建立 Products.Api Dockerfile | Dockerfile 對應 Products 專案 | DONE |
+| P2-02 | 建置 Products Image | Image 建置成功 | DONE |
+| P2-03 | 執行及測試 Products Container | localhost:5001/api/products 可回應 | DONE |
+| P2-04 | 建立 Orders.Api Dockerfile | Dockerfile 對應 Orders 專案 | DONE |
+| P2-05 | 建置 Orders Image | Image 建置成功 | DONE |
+| P2-06 | 執行及測試 Orders Container | localhost:5002/api/orders 可回應 | DONE |
+| P2-07 | 建立 Customers.Api Dockerfile | Dockerfile 對應 Customers 專案 | DONE |
+| P2-08 | 建置 Customers Image | Image 建置成功 | DONE |
+| P2-09 | 執行及測試 Customers Container | localhost:5003/api/customers 可回應 | DONE |
+| P2-10 | 管理容器生命週期並結案 | 確認正式 Image 與 Container 狀態；依同意處理停止或移除 | DONE |
 
 **完成條件：** 三個正式 API 各有 Dockerfile、各自有 Container Image、可透過 Docker 啟動並從 localhost 呼叫。依驗收紀錄結案，不重複所有測試。
 
@@ -262,7 +272,7 @@ C:\labs\ContainerLearning\
 
 | ID | 步驟 | 驗收方式 | 狀態 |
 |---|---|---|---|
-| P3-01 | 建立 compose.yaml | 宣告三套 API services、各自 Image/Build、正確 Port Mapping | NOT STARTED |
+| P3-01 | 建立 compose.yaml | 宣告三套 API services、各自 Image/Build、正確 Port Mapping | READY |
 | P3-02 | 啟動三套 API | Docker Compose 啟動服務成功 | NOT STARTED |
 | P3-03 | 驗證 Compose endpoints | 5001/api/products、5002/api/orders、5003/api/customers 皆正常 | NOT STARTED |
 | P3-04 | 停止及重新啟動 Compose 服務 | 整組服務可停止、重新啟動；有移除行為須先說明並同意 | NOT STARTED |
@@ -370,6 +380,17 @@ C:\labs\ContainerLearning\
 | 2026-12-29 | P1 第 1 輪 | DONE | 使用者要求加速 Phase 1，合併 P1-03 至 P1-11 為兩輪。第 1 輪建立 Orders.Api、Customers.Api（net10.0 Controller-based），加入 Solution；批次建立 ProductsController、OrdersController、CustomersController，各含兩筆 In-Memory 資料、GET 列表與單筆、未找到回傳 404；原範本 WeatherForecast 及前置實驗保留。使用者回報三套 API 獨立 Release 建置成功，尚未驗收 HTTP endpoints。 |
 | 2026-12-29 | P1 第 2 輪（P1-03、P1-04、P1-06、P1-07、P1-09、P1-10、P1-11） | DONE | 依教學使用 Release 既有建置，分別以 localhost:5001、5002、5003 啟動三套 API，驗收各自列表及既存 ID 回傳 200、不存在 ID 回傳 404。使用者回報「成功」，依精簡確認規則視為驗收通過；未取得完整 HTTP 輸出或個別 ID 紀錄，不要求重測。Phase 1 結案，下一步 P2-01。 |
 | 2026-12-29 | PLAN-03 | DONE | 使用者希望將學習重點放在後續 Kubernetes 階段，並採 Git 版控及 Codex 協助撰寫 Dockerfile 等設定。提供 AGENTS.md 與 v1.4 完整計畫，新增協作分工及簡化 feature branch 流程；Phase 1 完成狀態不變，未開始 Phase 2。實際 Git 初始化與分支建立仍待使用者回報。 |
+| 2026-12-29 | P2-01 | DONE | Codex 新增 src/Products.Api/Dockerfile，採 .NET 10 多階段建置；使用者確認檔案完成。 |
+| 2026-12-29 | P2-02 | DONE | 使用者執行 docker build，以 Repository 根目錄為 Build Context，回報 products-api:1.0.0 建置成功。 |
+| 2026-12-29 | P2-03 | DONE | 使用者啟動 products-api，Port Mapping 5001:8080，並回報 GET http://localhost:5001/api/products 驗收成功。 |
+| 2026-12-29 | P2-04 | DONE | Codex 新增 src/Orders.Api/Dockerfile，沿用 Products 的精簡建置方式；使用者確認檔案完成。 |
+| 2026-12-29 | P2-05 | DONE | 使用者執行 docker build，以 Repository 根目錄為 Build Context，回報 orders-api:1.0.0 建置成功。 |
+| 2026-12-29 | P2-06 | DONE | 使用者啟動 orders-api，Port Mapping 5002:8080，並回報 GET http://localhost:5002/api/orders 驗收成功。 |
+| 2026-12-29 | P2-07 | DONE | Codex 新增 src/Customers.Api/Dockerfile，沿用 Products、Orders 的精簡建置方式；使用者確認檔案完成。 |
+| 2026-12-29 | P2-08 | DONE | 使用者執行 docker build，以 Repository 根目錄為 Build Context，回報 customers-api:1.0.0 建置成功。 |
+| 2026-12-29 | P2-09 | DONE | 使用者啟動 customers-api，Port Mapping 5003:8080，並回報 GET http://localhost:5003/api/customers 驗收成功。 |
+| 2026-12-29 | P2-10 | DONE | 使用者回報三套正式 Image 的 Tag 均為 1.0.0、Container 均為 Up、Port Mapping 正確，指定先保留資源。未停止或移除資源；依使用者回報完成 Phase 2 驗收，不要求重測。 |
+| 2026-12-29 | PLAN-04 | DONE | 依使用者要求更新完整計畫為 v1.5，記錄 Phase 2 完成及正式容器設定，接續點設為 P3-01（READY），暫不開始 Compose 實作。保留原始需求、步驟與歷史紀錄。 |
 
 ### 問題紀錄
 
