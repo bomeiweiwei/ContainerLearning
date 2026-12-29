@@ -4,13 +4,13 @@
 
 | 項目 | 內容 |
 |---|---|
-| 文件版本 | v1.5 |
+| 文件版本 | v1.6 |
 | 最後更新 | 2026-12-29（Asia/Taipei） |
 | 專案名稱 | Local_K8s_Study |
 | 本機方案位置 | `C:\labs\ContainerLearning` |
-| 目前正式階段 | Phase 3：Docker Compose（待開始；Phase 2 已完成） |
-| 下一個待執行步驟 | **P3-01：建立 compose.yaml** |
-| 目前狀態 | READY — Phase 2 的 P2-01 至 P2-10 已由使用者驗收完成；資源保留，等待使用者要求開始 P3-01 |
+| 目前正式階段 | Phase 3：Docker Compose（已完成；Phase 4 待開始） |
+| 下一個待執行步驟 | **P4-02：規劃本機 Image 使用方式**（P4-01 已有前置驗證，不重做） |
+| 目前狀態 | READY — Phase 3 的 P3-01 至 P3-05 已依使用者回報完成驗收；保留現有容器與 Images，等待使用者要求開始 Phase 4 |
 
 ---
 
@@ -194,20 +194,20 @@ C:\labs\ContainerLearning\
 |---|---|---|
 | 1 | ASP.NET Core Web API | DONE |
 | 2 | Docker Container | DONE（P2-01 至 P2-10 已由使用者驗收；資源保留） |
-| 3 | Docker Compose | READY（P3-01 待開始） |
-| 4 | Local Kubernetes | NOT STARTED（環境及 Nginx 前置驗證已完成） |
+| 3 | Docker Compose | DONE（P3-01 至 P3-05 已由使用者驗收；容器與 Images 保留） |
+| 4 | Local Kubernetes | READY（待開始 P4-02；P4-01 環境及 Nginx 前置驗證已完成） |
 | 5 | Kubernetes Advanced Practice | NOT STARTED |
 | 6 | Helm | NOT STARTED |
 | 7 | Azure AKS | NOT STARTED |
 
 ### 5.2 當前接續點（每次進度變更必須修改）
 
-- **最後已完成：** P2-10 — 使用者確認三套正式 Image 的 Tag 均為 1.0.0、Container 均為 Up、Port Mapping 正確；P2-01 至 P2-10 全部 DONE，Phase 2 正式結案。
-- **下一個待執行：** P3-01 — 建立 compose.yaml，沿用已驗收的 Image 名稱、Tag、Dockerfile、Build Context 與 Port Mapping；目前僅設定接續點，尚未建立檔案或啟動 Compose。
-- **目前問題：** 無已知建置或執行阻礙。三個正式 Container 暫時保留並占用本機 5001、5002、5003；後續啟動 Compose 前需說明 Port 衝突並取得使用者同意，再由使用者處理既有 Container，不提前停止或移除。Solution 實際副檔名未記錄，不影響直接沿用 Solution。
-- **待決策事項：** Phase 3 啟動前既有正式 Container 的處理方式；前置實驗專案與根目錄 Dockerfile 的最終去留。Phase 2 提交、合併及 feature/docker-compose 建立由使用者管理，目前分支仍為 feature/docker。
-- **使用者確認：** 使用者逐步確認 P2-01 至 P2-09 成功，並確認 P2-10 的 Image、Container 及 Port Mapping 狀態正確，指定先保留資源。依精簡確認規則，以使用者回報作為驗收證據；未取得完整建置或 HTTP 輸出，不要求重測。
-- **禁止提前執行：** 使用者指定暫不開始 P3-01 實作；等待後續明確要求才繼續。不停止或移除正式及前置實驗資源，不自行執行 Git 提交、合併、推送或切換分支，不新增 Azure 資源。
+- **最後已完成：** P3-05 — 使用者確認 Compose 設定解析成功、三套服務啟動為 Up、三個 HTTP endpoints 回傳 200 且 JSON 正常，以及整組停止及重新啟動成功；P3-01 至 P3-05 全部 DONE，Phase 3 正式結案。
+- **下一個待執行：** P4-02 — 規劃本機 Image 使用方式。P4-01 已有歷史驗證，沿用 docker-desktop Context 與 local-k8s-study Namespace，不重新檢查已驗收環境；本次僅設定接續點，尚未開始 Phase 4 的正式部署。
+- **目前問題：** 無已知阻礙。依使用者最後回報，三套 Compose 服務停止後已重新啟動，均為 Up，使用本機 5001、5002、5003。現有容器與 Images 均保留；後續如需使用相同 Port，先說明衝突與處理方式，不提前停止或移除。Solution 實際副檔名未記錄，不影響直接沿用 Solution。
+- **待決策事項：** 本機 Kubernetes 使用正式 Images 的方式（P4-02）；前置實驗專案與根目錄 Dockerfile 的最終去留。Git 狀態顯示目前分支為 feature/docker-compose；Phase 3 提交、合併及後續分支建立仍由使用者管理，既有合併歷史未另行驗收。
+- **使用者確認：** P3-01 回報 docker compose config 成功；P3-02 回報三套服務均為 Up；P3-03 回報三個端點均為 200、JSON 正常；P3-04 回報停止及重新啟動成功，三套服務恢復 Up；使用者要求 P3-05 結案並保留現有容器與 Images。以使用者回報作為驗收證據，未取得完整指令輸出，不要求重測；重新啟動後未另行重測 HTTP，不宣稱有此證據。
+- **禁止提前執行：** 等待使用者明確要求才開始 P4-02。不停止或移除正式及前置實驗資源，不自行執行 Git 提交、合併、推送或切換分支，不新增 Azure 資源。
 
 ### 5.3 Phase 2 已驗收的正式容器設定
 
@@ -218,6 +218,14 @@ C:\labs\ContainerLearning\
 | Customers.Api | src/Customers.Api/Dockerfile | customers-api:1.0.0 | customers-api | 5003 → 8080 | GET /api/customers 成功 |
 
 三套 Dockerfile 均以 Repository 根目錄為 Build Context，採官方 .NET 10 SDK / ASP.NET 10 Runtime 多階段建置、Release publish、HTTP 8080 及非 root 的 app 使用者。既有根目錄 Dockerfile、.dockerignore、前置實驗與 API 功能均保留。建置、啟動及 HTTP 驗收由使用者執行；P2-10 回報時三個正式 Container 均為 Up，使用者決定保留所有資源，未進行停止或移除。
+
+### 5.4 Phase 3 已驗收的 Compose 設定與資源狀態
+
+根目錄 `compose.yaml` 宣告 `products-api`、`orders-api`、`customers-api` 三套 services，沿用第 5.3 節的 Image 名稱、Tag、各自 Dockerfile、Repository 根目錄 Build Context（`context: .`）與 Port Mapping。未指定 `container_name`，由 Compose 產生容器名稱；不沿用 Phase 2 手動建立的容器。
+
+P3-02 已先說明既有 Phase 2 容器的 Port 衝突，提供由使用者停止原容器、保留容器與 Images，再以 `docker compose up -d --no-build --pull never` 使用既有本機 Images 啟動的操作；使用者回報三套 Compose 服務均為 Up，原容器個別停止狀態未另行取得輸出。P3-04 使用 `docker compose stop` 與 `docker compose start`，使用者確認停止及重新啟動成功，三套服務恢復 Up。結案時依使用者要求保留所有現有容器與 Images，未提供或執行 down、rm、rmi 或 prune。
+
+Phase 3 期間未修改已驗收的 API、Dockerfile、前置實驗或既有 .dockerignore，未要求重新建置 Images。正式 Kubernetes 部署與 Image 可用性仍待 Phase 4 驗收。
 
 ---
 
@@ -272,11 +280,11 @@ C:\labs\ContainerLearning\
 
 | ID | 步驟 | 驗收方式 | 狀態 |
 |---|---|---|---|
-| P3-01 | 建立 compose.yaml | 宣告三套 API services、各自 Image/Build、正確 Port Mapping | READY |
-| P3-02 | 啟動三套 API | Docker Compose 啟動服務成功 | NOT STARTED |
-| P3-03 | 驗證 Compose endpoints | 5001/api/products、5002/api/orders、5003/api/customers 皆正常 | NOT STARTED |
-| P3-04 | 停止及重新啟動 Compose 服務 | 整組服務可停止、重新啟動；有移除行為須先說明並同意 | NOT STARTED |
-| P3-05 | Phase 3 結案 | 使用既有證據確認三套服務由 Compose 管理 | NOT STARTED |
+| P3-01 | 建立 compose.yaml | 宣告三套 API services、各自 Image/Build、正確 Port Mapping | DONE |
+| P3-02 | 啟動三套 API | Docker Compose 啟動服務成功 | DONE |
+| P3-03 | 驗證 Compose endpoints | 5001/api/products、5002/api/orders、5003/api/customers 皆正常 | DONE |
+| P3-04 | 停止及重新啟動 Compose 服務 | 整組服務可停止、重新啟動；有移除行為須先說明並同意 | DONE |
+| P3-05 | Phase 3 結案 | 使用既有證據確認三套服務由 Compose 管理 | DONE |
 
 正式驗收 URL：
 
@@ -295,7 +303,7 @@ C:\labs\ContainerLearning\
 | ID | 步驟 | 驗收方式 | 狀態 |
 |---|---|---|---|
 | P4-01 | 確認使用已建立的 Local Cluster 與 Namespace | docker-desktop、Ready Node、local-k8s-study 已由歷史輸出證明，不重做 | DONE（前置驗證） |
-| P4-02 | 規劃本機 Image 使用方式 | 確認正式 Images 可供 Cluster 使用；必要時先處理實際 Image 存取問題 | NOT STARTED |
+| P4-02 | 規劃本機 Image 使用方式 | 確認正式 Images 可供 Cluster 使用；必要時先處理實際 Image 存取問題 | READY |
 | P4-03 | 建立 Products Deployment YAML | Products Pod 達到 Ready | NOT STARTED |
 | P4-04 | 建立 Products Service YAML | Products API 可透過 Service 存取 | NOT STARTED |
 | P4-05 | 建立 Orders Deployment YAML | Orders Pod 達到 Ready | NOT STARTED |
@@ -391,6 +399,12 @@ C:\labs\ContainerLearning\
 | 2026-12-29 | P2-09 | DONE | 使用者啟動 customers-api，Port Mapping 5003:8080，並回報 GET http://localhost:5003/api/customers 驗收成功。 |
 | 2026-12-29 | P2-10 | DONE | 使用者回報三套正式 Image 的 Tag 均為 1.0.0、Container 均為 Up、Port Mapping 正確，指定先保留資源。未停止或移除資源；依使用者回報完成 Phase 2 驗收，不要求重測。 |
 | 2026-12-29 | PLAN-04 | DONE | 依使用者要求更新完整計畫為 v1.5，記錄 Phase 2 完成及正式容器設定，接續點設為 P3-01（READY），暫不開始 Compose 實作。保留原始需求、步驟與歷史紀錄。 |
+| 2026-12-29 | P3-01 | DONE | Codex 於 feature/docker-compose 新增根目錄 compose.yaml，宣告三套 API services，沿用已驗收的 Image 1.0.0、各自 Dockerfile、根目錄 Build Context 與 5001/5002/5003 → 8080 Port Mapping；使用者回報 docker compose config 執行成功。 |
+| 2026-12-29 | P3-02 | DONE | 說明既有容器占用 Port，提供停止原容器並保留資源、使用 docker compose up -d --no-build --pull never 啟動的指令；使用者回報三套服務均為 Up。未由 Codex 執行 Docker 操作，未要求重新建置 Images。 |
+| 2026-12-29 | P3-03 | DONE | 使用者以 PowerShell 驗收 localhost:5001/api/products、localhost:5002/api/orders、localhost:5003/api/customers，回報三個端點皆回傳 200，JSON 資料正常。依回報驗收，不要求額外測試。 |
+| 2026-12-29 | P3-04 | DONE | 提供 docker compose stop、ps -a、start、ps；使用者回報停止及重新啟動皆成功，三套服務均恢復 Up。操作保留容器與 Images；未另行取得重新啟動後的 HTTP 驗收結果。 |
+| 2026-12-29 | P3-05 | DONE | 使用者要求 Phase 3 結案並保留現有容器與 Images；依 P3-01 至 P3-04 的驗收回報確認三套服務由 Compose 管理，完成 Phase 3。無需重測或清理資源。 |
+| 2026-12-29 | PLAN-05 | DONE | 依使用者要求更新完整計畫為 v1.6，保留原始需求與歷史紀錄，記錄 Phase 3 全部 DONE、資源保留及 feature/docker-compose 分支；接續點設為 P4-02（READY），P4-01 沿用前置驗證，不提前開始 Phase 4，不執行 Git 提交、合併或推送。 |
 
 ### 問題紀錄
 
