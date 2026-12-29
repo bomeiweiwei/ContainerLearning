@@ -1,0 +1,417 @@
+# Local_K8s_Study — 實作計畫與進度紀錄
+
+> 本文件是本專案的單一進度與需求依據（Single Source of Truth）。新對話必須先讀取本文件，再依「接續點」開始。不得僅憑舊對話或記憶重新規劃專案。
+
+| 項目 | 內容 |
+|---|---|
+| 文件版本 | v1.4 |
+| 最後更新 | 2026-12-29（Asia/Taipei） |
+| 專案名稱 | Local_K8s_Study |
+| 本機方案位置 | `C:\labs\ContainerLearning` |
+| 目前正式階段 | Phase 2：Docker Container（待開始） |
+| 下一個待執行步驟 | **P2-01：建立 Products.Api Dockerfile** |
+| 目前狀態 | READY — Phase 1 已完成；Git 初始化與 Codex 協作文件已規劃，等待使用者確認後開始 P2-01 |
+
+---
+
+## 1. 專案目標與角色
+
+ChatGPT 擔任 .NET、Docker、Kubernetes 與 Azure AKS 技術導師，以繁體中文教學，保留技術名詞與軟體介面的英文名稱。
+
+透過實際建立三套獨立 ASP.NET Core Web API，依序學習 Docker、Docker Compose、本機 Kubernetes、進階運維操作、Helm，最後將相同的應用程式部署到 Azure AKS。
+
+重點不是開發複雜的商業系統，也不是單純學習 Docker，而是理解 **Kubernetes 如何管理多套容器化應用程式**。
+
+學習內容：
+
+- Container、Container Image、Dockerfile、Port Mapping、Container Lifecycle
+- Docker Compose 多容器管理
+- Kubernetes Cluster、Node、Namespace、Pod、Deployment、Service
+- Scaling、Self-healing、Rolling Update、Rollback
+- Helm Chart、values.yaml、install、upgrade、rollback
+- Azure Kubernetes Service（AKS）、Node Pool、ACR、Azure Networking、RBAC、Azure Identity
+- Docker、Kubernetes、AKS 三者的差異及其部署模式
+
+### 1.1 學習重心與協作方式（v1.4 補充）
+
+使用者確認學習重點集中在 Kubernetes 及後續階段。Phase 2（Docker）與 Phase 3（Docker Compose）仍需完成原有驗收，但以精簡操作建立基礎；Phase 4–7 則保留原理、實作與觀察過程。
+
+| 角色 | 責任 |
+|---|---|
+| ChatGPT | 技術教學、安排當前步驟、理解原理、根據使用者回報確認驗收、更新完整進度文件 |
+| Codex | 依目前步驟與根目錄 AGENTS.md 實作必要的 Dockerfile、Compose YAML、Kubernetes manifests、Helm Chart、或當前步驟必要的程式修改 |
+| 使用者 | 管理 Git、執行 Docker/Compose/kubectl/Helm/Azure 操作、觀察實際結果、確認驗收 |
+
+Codex 採最小必要實作，不自行執行部署或破壞性指令、不假設驗收成功。原有 Phase、步驟 ID、順序、驗收條件及安全門檻保留。若使用者日後明確要求合併 Phase 2–3 的同質性操作，才可調整該輪教學安排，仍需保留各步驟的驗收證據與狀態，不得跳過任何驗收。
+
+### 1.2 Git 版控與協作文件
+
+Phase 1 已完成驗收，是初始 Git Baseline。Phase 2 前由使用者在 `C:\labs\ContainerLearning` 初始化 Git（若已有 Repository 則沿用）、準備 .gitignore、建立初始 commit，並切換至 `feature/docker`。使用簡化的 feature branch 流程，不另建 develop 分支。
+
+| Branch | 範圍 |
+|---|---|
+| main | 已完成驗收的穩定版本 |
+| feature/docker | Phase 2 |
+| feature/docker-compose | Phase 3 |
+| feature/kubernetes | Phase 4–5 |
+| feature/helm | Phase 6 |
+| feature/aks | Phase 7 |
+
+每個對應範圍驗收完成後，由使用者提交變更並合併回 main（建議 `git merge --no-ff`）；下個 feature branch 從更新後的 main 建立。Phase 4、5 共用 feature/kubernetes，可各自提交，兩者完成後再合併。Codex 未經要求不得自行 commit、merge、push、刪除或切換分支。
+
+Repository 根目錄保存 `AGENTS.md`（Codex 協作指引）與 `ImplementationPlan.md`（正式需求和進度唯一依據）。每次取得新版 ImplementationPlan.md 後，同步覆蓋 Repository 與 ChatGPT 專案中的舊版本；AGENTS.md 不另維護進度狀態。不得提交機密資料、憑證或 .NET / IDE 產出檔案。
+
+本次只準備文件與 Git 操作流程；Git 是否已初始化、初始 commit 是否成功及 feature/docker 是否已建立，均等待使用者人工確認。
+
+## 2. 技術規格與範圍
+
+- Windows 11、Visual Studio、C#、.NET 10（不升級至其他 .NET 版本）
+- Controller-based ASP.NET Core Web API、RESTful API，採用簡單的 In-Memory 測試資料。
+- 每套 API 必須可以獨立建置、啟動和測試。
+- API 的資料結構和測試資料以簡單、可理解為原則。
+- 初期不導入 Database、SQL Server、EF Core、Redis、Vue、JWT、API Gateway、複雜分層或額外套件。
+- 所有程式、測試資料及憑證均限自行建立的本機範例；禁止使用 PwC 內部程式碼、企業憑證或機密資料。
+- 不自行加入未經確認的功能或改變學習順序。
+
+### 2.1 三套正式 API
+
+| 專案 | HTTP Method | Endpoint | Docker Compose 本機 Port |
+|---|---|---|---:|
+| Products.Api | GET | /api/products | 5001 |
+| Products.Api | GET | /api/products/{id} | 5001 |
+| Orders.Api | GET | /api/orders | 5002 |
+| Orders.Api | GET | /api/orders/{id} | 5002 |
+| Customers.Api | GET | /api/customers | 5003 |
+| Customers.Api | GET | /api/customers/{id} | 5003 |
+
+單筆查詢存在的 ID 回傳對應資料；不存在的 ID 以一般 RESTful 方式回傳 404。各服務使用獨立的程式與資料，不要求互相呼叫。
+
+### 2.2 預計目錄結構
+
+以下為目標結構，不代表所有檔案已經建立。依 Phase 逐步新增，不能為了符合目錄圖而提前開發。
+
+```text
+C:\labs\ContainerLearning\
+├── ContainerLearning.sln / ContainerLearning.slnx
+├── src\
+│   ├── Products.Api\
+│   │   ├── Controllers\
+│   │   ├── Products.Api.csproj
+│   │   └── Dockerfile
+│   ├── Orders.Api\
+│   │   ├── Controllers\
+│   │   ├── Orders.Api.csproj
+│   │   └── Dockerfile
+│   └── Customers.Api\
+│       ├── Controllers\
+│       ├── Customers.Api.csproj
+│       └── Dockerfile
+├── compose.yaml
+├── k8s\
+├── helm\
+└── .dockerignore
+```
+
+原始需求寫明 `ContainerLearning.sln`；使用者已執行 `dotnet new sln`，但實際產生的副檔名尚未取得明確證據。既有 Solution 可直接沿用，不擅自更名、轉換格式或重建。後續使用能沿用現有 Solution 的指令，若必須確認檔名再做最小必要確認。
+
+> 目前另有前置實驗專案 `src/ContainerLearning.Api`、根目錄 Dockerfile 與既有 Image。它們不屬於三個正式 API；保留現況，待使用者明確同意後才處理移除、移動或重整。
+
+## 3. 教學與安全規範（每次對話均適用）
+
+1. **一次只進行一個步驟**：每次回覆只提供目前唯一需要執行的步驟。若一個步驟包含數個直接相關指令，可以同時列出，但不得提前提供下一個步驟。Phase 1 例外：依使用者明確要求，P1-03 至 P1-11 合併為兩輪（建立、實作與建置；統一啟動與驗收），保留原步驟 ID 及驗收條件；其他 Phase 不受此例外影響。
+2. 每個操作回覆使用固定格式：
+
+   - **Step [步驟 ID]：步驟名稱**
+   - **目的：** 說明此步驟為什麼需要。
+   - **操作：** 提供具體介面操作、PowerShell 指令或完整且可執行的程式碼。
+   - **預期結果：** 成功時應看到的輸出或行為。
+   - **確認：** 請使用者回覆成功、貼上執行結果或截圖。
+
+3. 等待使用者確認成功才完成該步驟，不可自行進入下一個步驟。若遇到錯誤，維持相同 ID，先排除問題。
+4. 不重新檢查已確認的環境和已完成的操作；只在新的問題確實需要時做最小必要檢查。
+5. 以實際畫面為準：如 Visual Studio、Docker Desktop、Kubernetes 介面不同，先根據使用者的截圖判斷，不猜測不存在的選項。
+6. 程式碼應可實際編譯、執行，使用 .NET 10，不使用過時 API；相容性問題優先查閱 Microsoft、Kubernetes、Docker 或 Helm 官方文件。
+7. 不進行不必要的測試、驗證或擴充。使用者人工執行，ChatGPT 不假裝已執行或驗收。使用者於 P1-02 完成時明確要求精簡確認：後續僅提供必要的操作與驗收，避免額外確認指令；如有問題，由使用者主動提出。
+8. 涉及資料刪除（包含移除實驗資源）、系統設定重大變更、權限異動、雲端費用等操作，先說明影響並等待確認。
+9. Local Kubernetes 階段不得建立 Azure 資源。進入 Azure AKS 前先說明可能費用，取得使用者同意後才能提供建立資源的操作。
+10. 優先使用已啟用的 Docker Desktop Kubernetes。不擅自安裝 kind、Minikube、Helm 或其他工具；Helm 視 Phase 6 的實際進度確認。
+11. 每次完成步驟後更新本文件的「接續點」、「步驟狀態」及「實作紀錄」。除非使用者明確要求修改，原始需求與教學規則不應被刪除或改寫。
+12. 使用者要求暫停或先解釋原理時，停止提供後續操作，直到使用者要求繼續。
+13. 依第 1.1 節與 AGENTS.md 分工，Codex 可在當前步驟協助實作檔案；使用者執行容器化及 Kubernetes 等部署操作並驗收。已確認的歷史證據、步驟 ID 與安全規則不變。
+
+## 4. 已確認的環境與前置實驗
+
+下表是已取得的歷史證據，表示當時確認的狀態；不需要為了新對話重新執行相同檢查。
+
+| 項目 | 狀態 | 依據或備註 |
+|---|---|---|
+| Windows 11 | CONFIRMED | 使用者確認 |
+| RAM 32 GB | CONFIRMED | 使用者確認 |
+| Visual Studio | CONFIRMED | 已安裝 |
+| .NET 10 SDK | CONFIRMED | 建立及執行 API 成功 |
+| Docker Desktop | CONFIRMED | Docker Image/Container 建置與啟動成功 |
+| Docker Desktop Kubernetes | CONFIRMED | 已啟用，Context 為 `docker-desktop` |
+| kubectl | CONFIRMED | 已可正常執行 |
+| Kubernetes Version | CONFIRMED | v1.36.4 |
+| Kubernetes Node | CONFIRMED | `desktop-control-plane`，Ready |
+| kube-system Pods | CONFIRMED | 當時列出的系統 Pods 均為 Running |
+| Namespace | CONFIRMED | 已建立 `local-k8s-study` |
+| Nginx Deployment | CONFIRMED | 已建立 deployment/nginx，1/1 Ready |
+| Nginx Pod | CONFIRMED | 1/1 Running |
+| Nginx Port Forwarding | CONFIRMED | localhost:8080，瀏覽器顯示 Welcome to nginx!；為歷史驗證 |
+| Helm | NOT CHECKED | Phase 6 再確認 |
+| Azure AKS | NOT STARTED | Phase 7 再開始 |
+
+### 4.1 已完成的前置成果
+
+- [x] 透過 `dotnet new sln -n ContainerLearning -o C:\labs\ContainerLearning` 建立 Solution。
+- [x] 建立及加入前置實驗專案 `src/ContainerLearning.Api`，.NET 10 API 可正常啟動。
+- [x] 建立根目錄 Dockerfile（.NET 10 SDK / ASP.NET 10 Runtime 多階段建置）與 .dockerignore。
+- [x] 建置 Image：`containerlearning-api:1.0.0`。
+- [x] 使用 Docker Container 於本機 8080 啟動與測試 API，使用者已確認成功。
+- [x] 完成 Docker Desktop Kubernetes 與 Nginx Deployment 的基本環境驗證。
+
+前置實驗已達成環境驗證目的，但 **不代表正式的 Phase 2、Phase 4 已完成**；三套正式 API 已在 Phase 1 建立並驗收，仍須依正式路線完成容器化及 Kubernetes 部署。
+
+尚未確認現有實驗 Container 是否已停止，或 Nginx Port Forwarding 是否仍在執行。若後續發生 Port 衝突，才依實際情況確認，不提前清理或重做。
+
+## 5. 狀態與接續點
+
+狀態定義：
+
+| 狀態 | 意義 |
+|---|---|
+| DONE | 已由使用者確認成功 |
+| READY | 下一個可執行步驟，尚未開始或等待使用者執行 |
+| IN PROGRESS | 已提供操作，等待完成結果 |
+| BLOCKED | 有問題需排除，不得跳到後續步驟 |
+| NOT STARTED | 尚未開始 |
+| NA | 經使用者確認不適用，並記錄原因 |
+
+### 5.1 Phase 總覽
+
+| Phase | 名稱 | 狀態 |
+|---|---|---|
+| 1 | ASP.NET Core Web API | DONE |
+| 2 | Docker Container | READY（前置容器化驗證已完成，正式 P2-01 待開始） |
+| 3 | Docker Compose | NOT STARTED |
+| 4 | Local Kubernetes | NOT STARTED（環境及 Nginx 前置驗證已完成） |
+| 5 | Kubernetes Advanced Practice | NOT STARTED |
+| 6 | Helm | NOT STARTED |
+| 7 | Azure AKS | NOT STARTED |
+
+### 5.2 當前接續點（每次進度變更必須修改）
+
+- **最後已完成：** Phase 1 第 2 輪 — 三套 API 已獨立建置、同時啟動並完成 HTTP 驗收（使用者回報「成功」）；P1-01 至 P1-11 全部 DONE，Phase 1 正式結案。
+- **下一個待執行：** P2-01 — 建立 Products.Api 專屬 Dockerfile，說明 Dockerfile 與多階段建置的基本概念；此步驟僅建立 Dockerfile，不提前建置 Image 或執行 Container。
+- **目前問題：** 無已知建置或執行阻礙。Solution 實際副檔名未記錄，不影響直接沿用 Solution。Phase 2 前的 Git 初始化、初始 commit 及 feature/docker 建立等待使用者回報；此為協作準備，不列為正式 Phase 驗收。
+- **待決策事項：** 前置實驗專案與根目錄 Dockerfile 的最終去留，留待需要時由使用者決定。
+- **使用者確認：** 使用者要求 Phase 1 剩餘實作以 1–2 輪快速完成；第 1 輪及第 2 輪皆回報「成功」。依精簡確認規則，以使用者回報作為三套 API 建置及 HTTP 驗收通過的證據，不要求重測或補貼完整輸出。
+- **禁止提前執行：** 等待使用者確認 Git 協作準備並提出繼續要求才開始 P2-01；一次只執行目前步驟，不提前建置 Image 或進入後續 Phase；不得刪除前置實驗資源、新增 Azure 資源。
+
+---
+
+## 6. 正式實作路線與驗收條件
+
+以下步驟表是教學規劃與進度追蹤清單，**不是要求一次執行全部的指令**。每個步驟由導師在輪到該步驟時提供詳細操作。若某步驟需要拆分，使用子 ID（例如 P1-03a、P1-03b），不得因此跳過驗收。
+
+### Phase 1：ASP.NET Core Web API
+
+**目標：** 建立三套獨立 API，使用 In-Memory 測試資料，理解相同應用在裸機與容器上的差異。
+
+| ID | 步驟 | 驗收方式 | 狀態 |
+|---|---|---|---|
+| P1-01 | 建立 ContainerLearning Solution | 方案建立成功 | DONE |
+| P1-02 | 建立 Products.Api 並加入 Solution | 專案使用 net10.0，Solution 包含 Products.Api | DONE |
+| P1-03 | 實作 Products 的 GET endpoints | GET /api/products 與 GET /api/products/{id} | DONE |
+| P1-04 | 獨立建置與執行 Products.Api | API 可回傳測試資料 | DONE |
+| P1-05 | 建立 Orders.Api 並加入 Solution | 專案使用 net10.0，Solution 包含 Orders.Api | DONE |
+| P1-06 | 實作 Orders 的 GET endpoints | GET /api/orders 與 GET /api/orders/{id} | DONE |
+| P1-07 | 獨立建置與執行 Orders.Api | API 可回傳測試資料 | DONE |
+| P1-08 | 建立 Customers.Api 並加入 Solution | 專案使用 net10.0，Solution 包含 Customers.Api | DONE |
+| P1-09 | 實作 Customers 的 GET endpoints | GET /api/customers 與 GET /api/customers/{id} | DONE |
+| P1-10 | 獨立建置與執行 Customers.Api | API 可回傳測試資料 | DONE |
+| P1-11 | Phase 1 結案 | 三套 API 各自驗收成功；已有證據不重測 | DONE |
+
+**完成條件：** Solution 建立成功，三套正式 API 可獨立執行，六個 GET endpoints 可取得測試資料；非既存 ID 回傳 404。
+
+### Phase 2：Docker Container
+
+**目標：** 將三套 API 分別容器化。解釋 Image 與 Container 的差異、Dockerfile、Port Mapping、Container Lifecycle；在相關步驟中逐步說明多階段建置。
+
+每套 API 擁有自己的 Dockerfile。可先以 `1.0.0` 為初始 Image Tag、容器內 HTTP Port 8080、各服務不同的本機 Port 作為規劃預設；實際依環境與使用者確認決定。
+
+| ID | 步驟 | 驗收方式 | 狀態 |
+|---|---|---|---|
+| P2-01 | 建立 Products.Api Dockerfile | Dockerfile 對應 Products 專案 | READY |
+| P2-02 | 建置 Products Image | Image 建置成功 | NOT STARTED |
+| P2-03 | 執行及測試 Products Container | localhost:5001/api/products 可回應 | NOT STARTED |
+| P2-04 | 建立 Orders.Api Dockerfile | Dockerfile 對應 Orders 專案 | NOT STARTED |
+| P2-05 | 建置 Orders Image | Image 建置成功 | NOT STARTED |
+| P2-06 | 執行及測試 Orders Container | localhost:5002/api/orders 可回應 | NOT STARTED |
+| P2-07 | 建立 Customers.Api Dockerfile | Dockerfile 對應 Customers 專案 | NOT STARTED |
+| P2-08 | 建置 Customers Image | Image 建置成功 | NOT STARTED |
+| P2-09 | 執行及測試 Customers Container | localhost:5003/api/customers 可回應 | NOT STARTED |
+| P2-10 | 管理容器生命週期並結案 | 確認正式 Image 與 Container 狀態；依同意處理停止或移除 | NOT STARTED |
+
+**完成條件：** 三個正式 API 各有 Dockerfile、各自有 Container Image、可透過 Docker 啟動並從 localhost 呼叫。依驗收紀錄結案，不重複所有測試。
+
+### Phase 3：Docker Compose
+
+**目標：** 使用同一個 compose.yaml 同時管理三套 API，理解多容器服務設定、啟動、停止及重新啟動。
+
+| ID | 步驟 | 驗收方式 | 狀態 |
+|---|---|---|---|
+| P3-01 | 建立 compose.yaml | 宣告三套 API services、各自 Image/Build、正確 Port Mapping | NOT STARTED |
+| P3-02 | 啟動三套 API | Docker Compose 啟動服務成功 | NOT STARTED |
+| P3-03 | 驗證 Compose endpoints | 5001/api/products、5002/api/orders、5003/api/customers 皆正常 | NOT STARTED |
+| P3-04 | 停止及重新啟動 Compose 服務 | 整組服務可停止、重新啟動；有移除行為須先說明並同意 | NOT STARTED |
+| P3-05 | Phase 3 結案 | 使用既有證據確認三套服務由 Compose 管理 | NOT STARTED |
+
+正式驗收 URL：
+
+- http://localhost:5001/api/products
+- http://localhost:5002/api/orders
+- http://localhost:5003/api/customers
+
+**完成條件：** compose.yaml 可啟動三套 API，各端點正常，整組服務可停止及重新啟動。
+
+### Phase 4：Local Kubernetes
+
+**目標：** 將相同三套 API 部署到本機 Docker Desktop Kubernetes。解釋 Cluster、Node、Pod、Deployment、Service、Namespace，以及 Docker 與 Kubernetes 的管理方式差異。
+
+已完成 Cluster、Node、kubectl、Namespace 及 Nginx 驗證，可直接沿用既有證據與 Namespace。本機 Image 是否可直接被 Kubernetes Node 使用，需依當時 Docker Desktop 設定和實際結果處理；如果不能使用，先解釋原因和可選做法，不自行安裝外部工具或建立雲端 Registry。
+
+| ID | 步驟 | 驗收方式 | 狀態 |
+|---|---|---|---|
+| P4-01 | 確認使用已建立的 Local Cluster 與 Namespace | docker-desktop、Ready Node、local-k8s-study 已由歷史輸出證明，不重做 | DONE（前置驗證） |
+| P4-02 | 規劃本機 Image 使用方式 | 確認正式 Images 可供 Cluster 使用；必要時先處理實際 Image 存取問題 | NOT STARTED |
+| P4-03 | 建立 Products Deployment YAML | Products Pod 達到 Ready | NOT STARTED |
+| P4-04 | 建立 Products Service YAML | Products API 可透過 Service 存取 | NOT STARTED |
+| P4-05 | 建立 Orders Deployment YAML | Orders Pod 達到 Ready | NOT STARTED |
+| P4-06 | 建立 Orders Service YAML | Orders API 可透過 Service 存取 | NOT STARTED |
+| P4-07 | 建立 Customers Deployment YAML | Customers Pod 達到 Ready | NOT STARTED |
+| P4-08 | 建立 Customers Service YAML | Customers API 可透過 Service 存取 | NOT STARTED |
+| P4-09 | 驗證三套 API 並結案 | 依三套 API 的實際 Service 存取方式驗收 | NOT STARTED |
+
+預設先從簡單的 Service（例如 ClusterIP 配合 port-forward）開始，具體型別、測試 Port 和進階對外方式於本階段說明後決定。不擅自加入 Ingress、Persistent Volume 或其他非原始需求的資源。
+
+**完成條件：** 使用 kubectl 管理同一 Namespace 的三套 Deployment 和 Service，Pods Ready，三套 API 正常回應。
+
+### Phase 5：Kubernetes Advanced Practice
+
+**目標：** 透過 Products API 觀察 Kubernetes 的期望狀態、控制器、Replica 與更新機制。先解釋原理，再實作。
+
+| ID | 實驗 | 步驟與驗收 | 狀態 |
+|---|---|---|---|
+| P5-A01 | Scaling | 將 Products Deployment 從 1 Replica 擴充至 3 | NOT STARTED |
+| P5-A02 | Scaling | 觀察三個 Pods、Ready/Desired Replicas，以及維持指定副本數的行為 | NOT STARTED |
+| P5-B01 | Self-healing | 說明手動刪除一個 Products Pod 的影響，取得使用者同意 | NOT STARTED |
+| P5-B02 | Self-healing | 刪除指定 Pod，觀察 Kubernetes 建立替代 Pod 並恢復期望副本數 | NOT STARTED |
+| P5-C01 | Rolling Update | 修改 Products API 回應，保留可辨識的版本變化 | NOT STARTED |
+| P5-C02 | Rolling Update | 建立新版本 Image，並依本機 Cluster 的既定方式提供 Image | NOT STARTED |
+| P5-C03 | Rolling Update | 更新 Deployment Image，觀察 Pod 逐步替換 | NOT STARTED |
+| P5-C04 | Rolling Update | 確認 Rollout 成功與 API 新版回應 | NOT STARTED |
+| P5-C05 | Rollback | 說明影響後執行回復，觀察 Deployment 與 API 恢復舊版 | NOT STARTED |
+| P5-01 | Phase 5 結案 | Scaling、Self-healing、Rolling Update/Rollback 驗收完成 | NOT STARTED |
+
+**完成條件：** 能觀察及說明三個實驗的結果，理解 Deployment 如何維持期望狀態、逐步更新及回復版本。
+
+### Phase 6：Helm
+
+**目標：** 理解 Helm Chart 與 Release，以 Chart 管理 Kubernetes 部署設定，理解 values.yaml 與版本操作。
+
+| ID | 步驟 | 驗收方式 | 狀態 |
+|---|---|---|---|
+| P6-01 | 確認 Helm 與介紹 Helm Chart | 依實際環境確認 Helm；若未安裝，先說明、等待同意 | NOT STARTED |
+| P6-02 | 建立簡單 Chart 與 values.yaml | 對應前面已完成的 API Deployment/Service；範圍保持簡單 | NOT STARTED |
+| P6-03 | 規劃既有手動部署與 Helm Release 的共存或接替 | 不造成資源名稱衝突；如需清理、移除或變更，先取得同意 | NOT STARTED |
+| P6-04 | 執行 helm install | Helm Release 安裝成功，API 可用 | NOT STARTED |
+| P6-05 | 修改 values 並執行 helm upgrade | Release 更新成功，可辨識設定或版本差異 | NOT STARTED |
+| P6-06 | 執行 helm rollback | 說明回復影響，Release 恢復上一個版本 | NOT STARTED |
+| P6-07 | Phase 6 結案 | install、upgrade、rollback 均完成 | NOT STARTED |
+
+**完成條件：** 理解 Chart、values.yaml、Release，並能操作 Helm install、upgrade、rollback。
+
+### Phase 7：Azure AKS
+
+**啟動門檻：** Phase 1 至 Phase 6 的本機實作均已由使用者確認完成，且使用者同意開始 Azure AKS 階段。此前不得建立任何 Azure 資源。
+
+**目標：** 將 Products.Api、Orders.Api、Customers.Api 的相同應用程式部署到 Azure AKS。先解釋 AKS Cluster、Node Pool、ACR、Azure Networking、Kubernetes RBAC、Azure Identity，以及 Local Kubernetes 與 AKS 差異。
+
+| ID | 步驟 | 驗收方式 | 狀態 |
+|---|---|---|---|
+| P7-01 | AKS 架構與 Local Kubernetes 差異 | 使用者理解各元件與責任範圍 | NOT STARTED |
+| P7-02 | 規劃 Azure 資源、區域、權限及費用 | 使用當時官方資料估算 AKS、Node、ACR、Network 等成本，提出低成本練習方案 | NOT STARTED |
+| P7-03 | 取得使用者明確費用與資源建立同意 | 未確認前不建立、不變更 Azure 資源或權限 | NOT STARTED |
+| P7-04 | 建立或確認核准的 Azure Container Registry | 依使用者核准的規格執行 | NOT STARTED |
+| P7-05 | Push 三套正式 API Images 到 ACR | 三套 Image 均可取得 | NOT STARTED |
+| P7-06 | 建立核准的 AKS Cluster / Node Pool | Cluster 可用；網路、Identity、RBAC 依核准方式設定 | NOT STARTED |
+| P7-07 | 連接 AKS 與 ACR | 驗證必要存取；涉及權限變更時先取得同意 | NOT STARTED |
+| P7-08 | 部署三套正式 API | 逐套部署與驗收，不一次提供整批操作 | NOT STARTED |
+| P7-09 | 驗證三套 API 在 AKS 運作 | 確認部署、Service、必要日誌與 API 回應 | NOT STARTED |
+| P7-10 | 規劃停止或移除 Azure 實驗資源 | 先說明移除影響、可能仍有費用的資源，等待確認 | NOT STARTED |
+| P7-11 | Phase 7 結案 | 三套 API 已成功部署且驗收；資源保留或清理狀態已記錄 | NOT STARTED |
+
+**完成條件：** 相同三套 API 成功部署至 Azure AKS，能解釋其與 Local Kubernetes 的差異，並記錄實際建立資源及成本管理決策。
+
+---
+
+## 7. 實作紀錄（新紀錄追加於表格末端）
+
+| 日期 | 步驟 ID | 結果 | 證據與決策概要 |
+|---|---|---|---|
+| 2026-12-29 | P1-01 | DONE | `dotnet new sln -n ContainerLearning -o C:\labs\ContainerLearning` 成功。 |
+| 2026-12-29 | P4-01 | DONE | docker-desktop Cluster v1.36.4、desktop-control-plane Ready；local-k8s-study Namespace 已建立，Nginx Deployment、Pod 與 localhost:8080 port-forward 驗證成功。 |
+| 2026-12-29 | PRE-API | DONE | 前置實驗 ContainerLearning.Api 正常建置、啟動；接著完成 Dockerfile、.dockerignore、Image 1.0.0 與 localhost:8080 容器測試。 |
+| 2026-12-29 | PLAN-01 | DONE | 使用者提供正式原始需求。確定正式內容為 Products.Api、Orders.Api、Customers.Api，並依原訂 Phase 1–7 進行；保留前置實驗成果。 |
+| 2026-12-29 | PLAN-02 | DONE | 建立此實作計畫與進度文件 v1.0；下一步 P1-02，尚未開始。 |
+| 2026-12-29 | P1-02 | DONE | `dotnet new webapi -n Products.Api -o src/Products.Api -f net10.0 --use-controllers` 建立及還原成功；`dotnet sln add` 成功。Solution 列出原有 ContainerLearning.Api 與新增 Products.Api；csproj TargetFramework 為 net10.0，範本內含 Microsoft.AspNetCore.OpenApi 10.0.16。使用者要求後續精簡確認，不額外重複驗證。 |
+| 2026-12-29 | P1 第 1 輪 | DONE | 使用者要求加速 Phase 1，合併 P1-03 至 P1-11 為兩輪。第 1 輪建立 Orders.Api、Customers.Api（net10.0 Controller-based），加入 Solution；批次建立 ProductsController、OrdersController、CustomersController，各含兩筆 In-Memory 資料、GET 列表與單筆、未找到回傳 404；原範本 WeatherForecast 及前置實驗保留。使用者回報三套 API 獨立 Release 建置成功，尚未驗收 HTTP endpoints。 |
+| 2026-12-29 | P1 第 2 輪（P1-03、P1-04、P1-06、P1-07、P1-09、P1-10、P1-11） | DONE | 依教學使用 Release 既有建置，分別以 localhost:5001、5002、5003 啟動三套 API，驗收各自列表及既存 ID 回傳 200、不存在 ID 回傳 404。使用者回報「成功」，依精簡確認規則視為驗收通過；未取得完整 HTTP 輸出或個別 ID 紀錄，不要求重測。Phase 1 結案，下一步 P2-01。 |
+| 2026-12-29 | PLAN-03 | DONE | 使用者希望將學習重點放在後續 Kubernetes 階段，並採 Git 版控及 Codex 協助撰寫 Dockerfile 等設定。提供 AGENTS.md 與 v1.4 完整計畫，新增協作分工及簡化 feature branch 流程；Phase 1 完成狀態不變，未開始 Phase 2。實際 Git 初始化與分支建立仍待使用者回報。 |
+
+### 問題紀錄
+
+目前沒有已知的未解決建置或執行錯誤。遇到問題時，追加以下格式並保留最後一次成功的接續點：
+
+```text
+日期：
+步驟 ID：
+狀態：BLOCKED / RESOLVED
+問題與實際錯誤：
+已嘗試的處理：
+解決方式（確認後填寫）：
+下一個行動：
+```
+
+## 8. 文件更新與新對話接續方式
+
+### 8.1 每次實作完成後
+
+1. 使用者回報成功、輸出或截圖。
+2. 導師根據實際證據將對應步驟更新為 DONE，若失敗則為 BLOCKED，不能猜測成功。
+3. 更新「目前階段」、「最後已完成」、「下一個待執行」、「目前問題」和「Phase 總覽」，在第 7 節追加實作紀錄。
+4. 更新文件版本及日期；保留其他未變更需求、步驟 ID 和既有紀錄。
+5. 提供完整的更新版 ImplementationPlan.md；使用者再將檔案上傳至 ChatGPT 專案，並同步至 Repository 根目錄，取代舊版本或確保兩處只使用同一最新版本。
+6. 更新文件不代表自動開始下一步，必須等待使用者提出繼續要求。
+
+不應將每個對話生成多份互相衝突的進度檔。若專案仍有舊檔，依最新版本與日期辨識；遇到矛盾應詢問使用者，不擅自合併狀態。
+
+### 8.2 每次新開對話
+
+建議使用以下提示詞：
+
+```text
+請先完整讀取本專案的最新版 ImplementationPlan.md。
+
+依照「目前接續點」與「教學與安全規範」繼續 Local_K8s_Study。
+請先確認目前 Phase、最後完成的步驟、下一個步驟；
+不要重做已完成的環境檢查或修改既定需求。
+
+本次只提供下一個待執行步驟，等待我回報。
+實作完成並確認成功後，請更新同一份實作計畫 md 檔，
+提供完整的更新版供我放回 ChatGPT 專案。
+```
+
+若對話中提供新證據與文件紀錄不一致，先確認該差異，再修正進度。不因新對話而假設所有先前操作需要重做。
